@@ -3,6 +3,8 @@
 Oota (ಊಟ, Kannada for "a meal") connects restaurants, hotels and individuals who have surplus food with NGOs and
 families who need it.
 
+**[Open the live app](https://oota-food-donation.onrender.com)**. The first visit can take about a minute while the free server wakes up.
+
 - **Course:** Object-Oriented Programming with Java (25BCSIC302), SDG-based mini project
 - **Problem statement:** 3, Food Donation Management System
 - **SDG:** 2, Zero Hunger
