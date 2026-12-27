@@ -173,4 +173,17 @@ class ApiFlowTest {
         as(NGO, "RECIPIENT", get("/api/recipient/donations?diet=VEG&sort=soonest"))
                 .andExpect(jsonPath("$[*].diet", everyItem(oneOf("VEG", "VEGAN"))));
     }
+
+    @Test
+    void simulationFollowsTheRealRulesAndSavesNothing() throws Exception {
+        String before = mvc.perform(get("/api/public/stats")).andReturn().getResponse().getContentAsString();
+        String last = "$.steps[-1:]";
+        mvc.perform(get("/api/public/simulation")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.steps[?(@.refused == true)]", hasSize(2)))
+                .andExpect(jsonPath(last + ".food.collected").value(80))
+                .andExpect(jsonPath(last + ".food.available").value(20))
+                .andExpect(jsonPath(last + ".food.reserved").value(0))
+                .andExpect(jsonPath(last + ".food.status").value("COMPLETED"));
+        assertEquals(before, mvc.perform(get("/api/public/stats")).andReturn().getResponse().getContentAsString());
+    }
 }
