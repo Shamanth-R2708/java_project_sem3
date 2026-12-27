@@ -30,5 +30,7 @@ public class LoginAttempts {
         entries.merge(key, new Entry(1, Instant.now()), (old, one) -> new Entry(old.failures() + 1, one.last()));
     }
 
+    public void clear() { entries.clear(); }
+
     public void succeeded(String key) { entries.remove(key); }
 }

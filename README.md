@@ -40,7 +40,9 @@ The sign-in page has a button for the main ones. The password for all of them is
 | `admin@oota.demo` | Admin |
 
 All people, organisations and registration numbers in the sample data are fictional. Cooked-food samples expire within
-hours, as real ones would. To get a fresh set, stop the app, delete the `data` folder and start again.
+hours, as real ones would. To get a fresh set, choose **Reset app** on the sign-in page. It deletes all accounts and
+listings and restores the samples. Anyone who can open the page can use it, so it works only while `oota.demo-data`
+is on.
 
 ### The simulation
 

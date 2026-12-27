@@ -186,4 +186,19 @@ class ApiFlowTest {
                 .andExpect(jsonPath(last + ".food.status").value("COMPLETED"));
         assertEquals(before, mvc.perform(get("/api/public/stats")).andReturn().getResponse().getContentAsString());
     }
+
+    @Test
+    void resetRestoresTheFirstRunState() throws Exception {
+        String register = """
+                {"accountType":"INDIVIDUAL_DONOR","name":"Extra","email":"extra@test.org","password":"password1",
+                 "phone":"9000000099","address":"1","area":"A","city":"Bengaluru"}""";
+        mvc.perform(post("/api/auth/register").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(register))
+                .andExpect(status().isCreated());
+        listMeal(20);
+        mvc.perform(post("/api/public/reset")).andExpect(status().isForbidden()); // no CSRF token
+        mvc.perform(post("/api/public/reset").with(csrf())).andExpect(status().isNoContent());
+        as("admin@oota.demo", "ADMIN", get("/api/admin/users")).andExpect(jsonPath("$", hasSize(8)))
+                .andExpect(content().string(not(containsString("extra@test.org"))));
+        as("admin@oota.demo", "ADMIN", get("/api/admin/donations")).andExpect(jsonPath("$", hasSize(14)));
+    }
 }

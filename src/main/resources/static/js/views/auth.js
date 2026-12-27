@@ -1,7 +1,7 @@
 import { html } from '../html.js';
 import { post } from '../api.js';
 import { ROLE_ART } from '../art.js';
-import { field, contactFields, formError, onSubmit, onAction } from '../components.js';
+import { field, contactFields, formError, onSubmit, onAction, confirmAction } from '../components.js';
 
 const DEMO = [
   ['restaurant@oota.demo', 'Restaurant', 'Gives food', 'RESTAURANT'], ['hotel@oota.demo', 'Hotel', 'Gives food', 'HOTEL'],
@@ -29,11 +29,19 @@ export function login({ demo, signIn }) {
       <a class="sim-card" href="#/simulation"><div class="sim-card-art">${ROLE_ART.HOTEL}${ROLE_ART.NGO}${ROLE_ART.FAMILY}${ROLE_ART.ADMIN}</div>
         <div><h2>Simulation</h2><p>See the hotel, NGO, family and admin accounts work together on one screen, step by step. No sign-in needed.</p><span class="btn btn-sun">▶ Start the simulation</span></div></a>
       ${demo && html`<section class="demo"><h2>Try a sample account</h2><p class="muted">These are fictional and have listings ready to use. You can switch between them at any time from the header.</p>
-        <div class="demo-list">${DEMO.map(([email, name, does, art]) => html`<button type="button" class="demo-btn" data-act="demo" data-email="${email}">${ROLE_ART[art]}<span><strong>${name}</strong>${does}</span></button>`)}</div></section>`}
+        <div class="demo-list">${DEMO.map(([email, name, does, art]) => html`<button type="button" class="demo-btn" data-act="demo" data-email="${email}">${ROLE_ART[art]}<span><strong>${name}</strong>${does}</span></button>`)}</div></section>
+      <section class="card row reset"><div><h2>Start from scratch</h2><p class="muted">Deletes every account, listing and alert, and opens the app as new.</p></div><button type="button" class="btn btn-danger" data-act="reset">Reset app</button></section>`}
     </div></div>`,
     mount(root) {
       onSubmit(root.querySelector('#login'), async (values) => signIn(await post('/auth/login', values)));
-      onAction(root, { demo: async ({ email }) => signIn(await post('/auth/login', { email, password: DEMO_PASSWORD })) });
+      onAction(root, {
+        demo: async ({ email }) => signIn(await post('/auth/login', { email, password: DEMO_PASSWORD })),
+        reset: async () => {
+          if (!await confirmAction('Reset the app?', 'Every account you created, and all listings, requests and alerts, will be deleted for good. The sample accounts come back as new.', 'Reset app')) return;
+          await post('/public/reset');
+          location.replace('./'); // a full reload, so nothing old stays on screen
+        },
+      });
     },
   };
 }

@@ -2,6 +2,8 @@ package com.oota.config;
 
 import com.oota.model.*;
 import com.oota.repository.*;
+import com.oota.service.BusinessException;
+import com.oota.service.LoginAttempts;
 import com.oota.service.NotificationService;
 import java.time.Duration;
 import java.time.Instant;
@@ -22,6 +24,8 @@ public class DataSeeder implements ApplicationRunner {
     private final AdminRepository admins;
     private final DonationRepository donations;
     private final FoodRequestRepository requests;
+    private final NotificationRepository alerts;
+    private final LoginAttempts attempts;
     private final NotificationService notifications;
     private final PasswordEncoder encoder;
     private final boolean demo;
@@ -29,13 +33,16 @@ public class DataSeeder implements ApplicationRunner {
     private final String adminPassword;
 
     public DataSeeder(UserRepository users, AdminRepository admins, DonationRepository donations,
-                      FoodRequestRepository requests, NotificationService notifications, PasswordEncoder encoder,
+                      FoodRequestRepository requests, NotificationRepository alerts, LoginAttempts attempts,
+                      NotificationService notifications, PasswordEncoder encoder,
                       @Value("${oota.demo-data}") boolean demo, @Value("${oota.admin.email}") String adminEmail,
                       @Value("${oota.admin.password}") String adminPassword) {
         this.users = users;
         this.admins = admins;
         this.donations = donations;
         this.requests = requests;
+        this.alerts = alerts;
+        this.attempts = attempts;
         this.notifications = notifications;
         this.encoder = encoder;
         this.demo = demo;
@@ -45,7 +52,22 @@ public class DataSeeder implements ApplicationRunner {
 
     @Override
     @Transactional
-    public void run(ApplicationArguments args) {
+    public void run(ApplicationArguments args) { seed(); }
+
+    /** Deletes everything and starts again as on first run. Refused unless sample data is on, to protect real data. */
+    @Transactional
+    public void reset() {
+        if (!demo) throw BusinessException.forbidden("Reset is only available when sample data is turned on.");
+        // Children first, because of the foreign keys.
+        alerts.deleteAllInBatch();
+        requests.deleteAllInBatch();
+        donations.deleteAllInBatch();
+        users.deleteAllInBatch();
+        attempts.clear();
+        seed();
+    }
+
+    private void seed() {
         boolean empty = users.count() == 0;
         if (!adminEmail.isBlank() && !adminPassword.isBlank() && admins.count() == 0) {
             users.save(new Admin("Administrator", adminEmail, encoder.encode(adminPassword), "0000000000"));

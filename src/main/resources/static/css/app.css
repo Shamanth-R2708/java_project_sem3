@@ -326,6 +326,8 @@ dialog form { display: grid; gap: 1rem; }
 .demo-btn strong { display: block; }
 .demo-btn .art { width: 2.6rem; flex: none; }
 
+.page .reset { display: flex; }
+
 /* Account switcher */
 .switch { position: relative; }
 .switch summary { padding: .45rem .8rem; border: 1.5px solid #ffffff80; border-radius: 8px; color: #fff; font-weight: 600; font-size: .97rem; list-style: none; white-space: nowrap; }
