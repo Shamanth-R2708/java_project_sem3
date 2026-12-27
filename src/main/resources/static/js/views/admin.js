@@ -1,7 +1,7 @@
 import { html } from '../html.js';
 import { get, post } from '../api.js';
 import { num, when, shortDate, FOOD, LISTING_STATUS } from '../format.js';
-import { badge, impactPanel, onAction, confirmAction, toast } from '../components.js';
+import { badge, banner, impactPanel, onAction, confirmAction, toast } from '../components.js';
 
 const isWaiting = (u) => u.active && u.verified === false;
 
@@ -24,15 +24,15 @@ function mountUsers(root, reload) {
   });
 }
 
-export async function adminHome({ reload }) {
+export async function adminHome({ user, reload }) {
   const [summary, users] = await Promise.all([get('/admin/summary'), get('/admin/users')]);
   const waiting = users.filter(isWaiting);
   const figures = [['Donors', summary.donors], ['Recipients', summary.recipients], ['Open listings', summary.openListings], ['Awaiting review', summary.awaitingReview]];
   return {
     title: 'Overview',
     live: true,
-    html: html`<h1 tabindex="-1">Overview</h1>
-      <dl class="figures">${figures.map(([k, v]) => html`<div><dt>${k}</dt><dd>${num(v)}</dd></div>`)}</dl>
+    html: html`${banner(user, 'Overview', waiting.length ? `${num(waiting.length)} ${waiting.length === 1 ? 'organisation is' : 'organisations are'} waiting to be verified.` : 'Everything has been reviewed.')}
+      <dl class="figures">${figures.map(([k, v]) => html`<div><dt>${k}</dt><dd data-count="${v}">${num(v)}</dd></div>`)}</dl>
       <section><h2>Organisations to verify</h2>${waiting.length ? html`<ul class="rows">${waiting.map((u) => html`<li class="card row">
         <div><h3>${u.name} <span class="soft">${u.accountLabel}</span></h3><p>${u.registrationLabel}: <strong>${u.registrationNumber}</strong></p>
           <p class="muted">${u.address}, ${u.area}, ${u.city}. ${u.phone}, ${u.email}</p></div>

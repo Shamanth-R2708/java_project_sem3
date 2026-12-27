@@ -1,7 +1,8 @@
 import { html } from '../html.js';
 import { get, post } from '../api.js';
 import { servings, num, when, localInput, LISTING_STATUS, REQUEST_STATUS } from '../format.js';
-import { badge, countdown, dietMark, tiffin, empty, impactPanel, field, contactFields, formError, onSubmit, onAction,
+import { FOOD_ART } from '../art.js';
+import { badge, banner, countdown, dietMark, tiffin, empty, impactPanel, field, contactFields, formError, onSubmit, onAction,
   confirmAction, toast, verificationNotice } from '../components.js';
 
 /** A request as the donor sees it, with the action that fits its state. */
@@ -33,12 +34,12 @@ export function mountRequests(root, reload) {
   });
   root.querySelectorAll('.code-form').forEach((form) => onSubmit(form, async ({ code }) => {
     await post(`/donor/requests/${form.dataset.id}/collect`, { code });
-    toast('Handed over. Thank you for sharing.');
+    toast('Handed over. Good food just reached someone. Thank you!', 'cheer');
     await reload();
   }));
 }
 
-const listingRow = (d) => html`<li class="card row listing-row">${tiffin(d.availableServings, d.totalServings)}
+const listingRow = (d) => html`<li class="card row listing-row"><div class="listing-art art-${d.foodType}">${FOOD_ART[d.foodType]}</div>${tiffin(d.availableServings, d.totalServings)}
   <div><h3><a href="#/listing/${d.id}">${d.title}</a></h3>
     <p class="listing-meta">${dietMark(d.diet)}<span>${num(d.availableServings)} of ${servings(d.totalServings)} left</span>${countdown(d)}</p></div>
   ${badge(LISTING_STATUS[d.status])}</li>`;
@@ -50,10 +51,15 @@ export async function donorHome({ user, reload }) {
   const open = listings.filter((d) => d.status === 'AVAILABLE' || d.status === 'FULLY_RESERVED');
   const past = listings.filter((d) => !open.includes(d));
   const add = user.canTransact ? html`<a class="btn" href="#/give">List food</a>` : '';
+  const count = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+  const summary = !user.canTransact ? user.name
+    : waiting.length ? `${user.name}, ${count(waiting.length, 'request is', 'requests are')} waiting for your answer.`
+      : pickups.length ? `${user.name}, ${count(pickups.length, 'pickup', 'pickups')} to come.`
+        : open.length ? `${user.name}, you have ${count(open.length, 'open listing', 'open listings')}.` : `${user.name}, got food to spare today?`;
   return {
     title: 'Your donations',
     live: true,
-    html: html`<div class="head"><h1 tabindex="-1">Your donations</h1>${add}</div>
+    html: html`${banner(user, 'Your donations', summary, add)}
       ${verificationNotice(user)}
       ${waiting.length > 0 && html`<section><h2>Waiting for your answer</h2><ul class="rows">${waiting.map((r) => requestRow(r))}</ul></section>`}
       ${pickups.length > 0 && html`<section><h2>Ready for pickup</h2><p class="muted">Ask the recipient for their 6-digit code when they arrive.</p><ul class="rows">${pickups.map((r) => requestRow(r))}</ul></section>`}
@@ -70,7 +76,7 @@ const HOUR = 36e5;
 
 export function giveFood({ user, go }) {
   if (!user.canTransact) return { title: 'List food', html: html`<h1 tabindex="-1">List food</h1>${verificationNotice(user)}` };
-  const option = (value, name, text, checked) => html`<label class="type"><input type="radio" name="foodType" value="${value}" ${checked && html`checked`}><span><strong>${name}</strong>${text}</span></label>`;
+  const option = (value, name, text, checked) => html`<label class="type"><input type="radio" name="foodType" value="${value}" ${checked && html`checked`}><span>${FOOD_ART[value]}<span><strong>${name}</strong>${text}</span></span></label>`;
   return {
     title: 'List food',
     html: html`<div class="medium"><h1 tabindex="-1">List food</h1>

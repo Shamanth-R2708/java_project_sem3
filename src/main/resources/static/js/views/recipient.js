@@ -1,7 +1,7 @@
 import { html } from '../html.js';
 import { get, post } from '../api.js';
 import { servings, when, REQUEST_STATUS } from '../format.js';
-import { badge, listingCard, empty, impactPanel, icon, onAction, onSubmit, confirmAction, toast, verificationNotice } from '../components.js';
+import { badge, banner, listingCard, empty, impactPanel, icon, onAction, onSubmit, confirmAction, toast, verificationNotice } from '../components.js';
 
 // Filters survive opening a listing and coming back.
 const filters = { search: '', type: '', diet: '', city: '', sort: 'best' };
@@ -16,7 +16,7 @@ export async function browse({ user }) {
   return {
     title: 'Find food',
     live: true,
-    html: html`<h1 tabindex="-1">Find food</h1>${verificationNotice(user)}
+    html: html`${banner(user, 'Find food', list.length ? `${user.name}, there is food you can request right now.` : `${user.name}, new listings will appear here.`)}${verificationNotice(user)}
       <form class="filters" id="filters">
         <label class="filter grow"><span>Search</span><span class="search">${icon('search')}<input type="search" name="search" value="${filters.search}" placeholder="Food, donor or area"></span></label>
         ${select('type', 'Food type', [['', 'All'], ['COOKED', 'Cooked meals'], ['PRODUCE', 'Fruit and vegetables'], ['PACKAGED', 'Packaged food']])}
@@ -82,7 +82,7 @@ export function mountRecipientRequests(root, reload) {
   }));
 }
 
-export async function recipientRequests({ reload }) {
+export async function recipientRequests({ user, reload }) {
   const [requests, impact] = await Promise.all([get('/recipient/requests'), get('/recipient/impact')]);
   const active = requests.filter((r) => r.status === 'ACCEPTED' || r.status === 'PENDING')
     .sort((a, b) => a.status.localeCompare(b.status));
@@ -90,7 +90,7 @@ export async function recipientRequests({ reload }) {
   return {
     title: 'Your requests',
     live: true,
-    html: html`<h1 tabindex="-1">Your requests</h1>
+    html: html`${banner(user, 'Your requests', active.some((r) => r.status === 'ACCEPTED') ? 'You have food to collect. Your pickup code is below.' : 'Pickup codes appear here when a donor accepts.')}
       <section><h2>Open</h2>${active.length ? html`<ul class="rows">${active.map((r) => requestCard(r))}</ul>`
         : empty('No open requests', 'Find a listing and ask for the servings you need.', html`<a class="btn" href="#/">Find food</a>`)}</section>
       ${impactPanel(impact, 'Food you’ve received', 'received')}

@@ -1,16 +1,22 @@
 import { html } from '../html.js';
 import { post } from '../api.js';
+import { ROLE_ART } from '../art.js';
 import { field, contactFields, formError, onSubmit, onAction } from '../components.js';
 
 const DEMO = [
-  ['restaurant@oota.demo', 'Restaurant', 'Gives food'], ['ngo@oota.demo', 'NGO', 'Collects food'],
-  ['family@oota.demo', 'Family', 'Collects food'], ['admin@oota.demo', 'Admin', 'Verifies organisations'],
+  ['restaurant@oota.demo', 'Restaurant', 'Gives food', 'RESTAURANT'], ['hotel@oota.demo', 'Hotel', 'Gives food', 'HOTEL'],
+  ['ngo@oota.demo', 'NGO', 'Collects food', 'NGO'],
+  ['family@oota.demo', 'Family', 'Collects food', 'FAMILY'], ['admin@oota.demo', 'Admin', 'Verifies organisations', 'ADMIN'],
 ];
+
+/** The sample accounts, also used by the switcher in the header. */
+export const DEMO_PASSWORD = 'oota1234';
+export { DEMO };
 
 export function login({ demo, signIn }) {
   return {
     title: 'Sign in',
-    html: html`<div class="narrow">
+    html: html`<div class="login"><div class="login-side">
       <h1 tabindex="-1">Sign in</h1>
       <form class="card form" id="login">
         ${field('email', 'Email', { type: 'email', wide: true, attrs: html`required autocomplete="username"` })}
@@ -19,12 +25,15 @@ export function login({ demo, signIn }) {
         <div class="actions"><button class="btn" type="submit">Sign in</button></div>
         <p class="wide">New here? <a href="#/register">Create an account</a></p>
       </form>
-      ${demo && html`<section class="demo"><h2>Try a sample account</h2><p class="muted">These are fictional and have listings ready to use.</p>
-        <div class="demo-list">${DEMO.map(([email, name, does]) => html`<button type="button" class="demo-btn" data-act="demo" data-email="${email}"><strong>${name}</strong><span>${does}</span></button>`)}</div></section>`}
-    </div>`,
+      </div><div class="login-side">
+      <a class="sim-card" href="#/simulation"><div class="sim-card-art">${ROLE_ART.HOTEL}${ROLE_ART.NGO}${ROLE_ART.FAMILY}${ROLE_ART.ADMIN}</div>
+        <div><h2>Simulation</h2><p>See the hotel, NGO, family and admin accounts work together on one screen, step by step. No sign-in needed.</p><span class="btn btn-sun">▶ Start the simulation</span></div></a>
+      ${demo && html`<section class="demo"><h2>Try a sample account</h2><p class="muted">These are fictional and have listings ready to use. You can switch between them at any time from the header.</p>
+        <div class="demo-list">${DEMO.map(([email, name, does, art]) => html`<button type="button" class="demo-btn" data-act="demo" data-email="${email}">${ROLE_ART[art]}<span><strong>${name}</strong>${does}</span></button>`)}</div></section>`}
+    </div></div>`,
     mount(root) {
       onSubmit(root.querySelector('#login'), async (values) => signIn(await post('/auth/login', values)));
-      onAction(root, { demo: async ({ email }) => signIn(await post('/auth/login', { email, password: 'oota1234' })) });
+      onAction(root, { demo: async ({ email }) => signIn(await post('/auth/login', { email, password: DEMO_PASSWORD })) });
     },
   };
 }
@@ -40,7 +49,7 @@ const TYPES = {
 export function register({ query, signIn }) {
   const first = query.get('as') === 'receive' ? 'NGO' : 'RESTAURANT';
   const group = (side, legend) => html`<fieldset class="types"><legend>${legend}</legend>${Object.entries(TYPES).filter(([, t]) => t[0] === side)
-    .map(([value, [, name, text]]) => html`<label class="type"><input type="radio" name="accountType" value="${value}" ${value === first ? html`checked` : ''}><span><strong>${name}</strong>${text}</span></label>`)}</fieldset>`;
+    .map(([value, [, name, text]]) => html`<label class="type"><input type="radio" name="accountType" value="${value}" ${value === first ? html`checked` : ''}><span>${ROLE_ART[value]}<span><strong>${name}</strong>${text}</span></span></label>`)}</fieldset>`;
   return {
     title: 'Create an account',
     html: html`<div class="medium">

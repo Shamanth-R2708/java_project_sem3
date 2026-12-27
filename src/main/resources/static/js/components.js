@@ -1,4 +1,5 @@
 import { html } from './html.js';
+import { FOOD_ART, ROLE_ART } from './art.js';
 import { num, servings, kg, shortDate, timeLeft, when, FOOD, DIET } from './format.js';
 
 const ICONS = {
@@ -42,7 +43,7 @@ export function tiffin(left, total) {
 export const countdown = (d) => html`<span class="left left-${d.urgency}">${icon('clock')}<span data-until="${d.pickupBy}">${timeLeft(d.pickupBy)}</span></span>`;
 
 export function listingCard(d, href) {
-  return html`<li class="card listing">
+  return html`<li class="card listing"><div class="listing-art art-${d.foodType}">${FOOD_ART[d.foodType]}</div>
     <div class="listing-main">
       <p class="listing-top">${dietMark(d.diet)}<span>${FOOD[d.foodType]}</span></p>
       <h3><a href="${href}">${d.title}</a></h3>
@@ -60,7 +61,7 @@ export function impactPanel(impact, title, verb) {
   return html`<section class="impact" aria-label="${title}">
     <div class="impact-figures">
       <h2>${title}</h2>
-      <p class="hero-number"><strong>${num(impact.servings)}</strong> servings ${verb} in ${num(impact.pickups)} ${impact.pickups === 1 ? 'pickup' : 'pickups'}</p>
+      <p class="hero-number"><strong data-count="${impact.servings}">${num(impact.servings)}</strong> servings ${verb} in ${num(impact.pickups)} ${impact.pickups === 1 ? 'pickup' : 'pickups'}</p>
       <p class="muted">About ${kg(impact.foodKg)} of food kept out of the bin, which avoids roughly ${kg(impact.co2Kg)} of CO₂e.</p>
     </div>
     ${barChart(impact.daily)}
@@ -84,6 +85,26 @@ function barChart(daily) {
     <details><summary>Show as table</summary><table><thead><tr><th>Day</th><th class="n">Servings</th></tr></thead>
       <tbody>${daily.map((d) => html`<tr><td>${shortDate(d.date)}</td><td class="n">${num(d.servings)}</td></tr>`)}</tbody></table></details>
   </figure>`;
+}
+
+/** The band at the top of each role's home page: who you are and what needs doing. */
+export const banner = (user, title, text, action) => html`<header class="banner"><div><h1 tabindex="-1">${title}</h1><p>${text}</p>${action && html`<p class="actions">${action}</p>`}</div>
+  <div class="banner-art">${ROLE_ART[user.accountType]}</div></header>`;
+
+/** Counts numbers marked data-count up from zero. The real value is already in the page. */
+export function countUp(root) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  root.querySelectorAll('[data-count]').forEach((node) => {
+    const target = Number(node.dataset.count);
+    const final = node.textContent;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / 900);
+      node.textContent = t < 1 ? num(Math.round(target * (1 - (1 - t) ** 3))) : final;
+      if (t < 1 && node.isConnected) requestAnimationFrame(tick);
+    };
+    if (target > 0) requestAnimationFrame(tick);
+  });
 }
 
 // ---- Forms ----

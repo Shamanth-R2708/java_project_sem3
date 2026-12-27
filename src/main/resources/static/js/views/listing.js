@@ -1,6 +1,7 @@
 import { html } from '../html.js';
 import { get, post } from '../api.js';
 import { servings, num, when, FOOD, LISTING_STATUS } from '../format.js';
+import { FOOD_ART } from '../art.js';
 import { badge, countdown, dietMark, tiffin, field, formError, onSubmit, toast, verificationNotice } from '../components.js';
 import { requestRow, mountRequests } from './donor.js';
 import { requestCard, mountRecipientRequests } from './recipient.js';
@@ -52,7 +53,7 @@ export async function listing({ user, id, reload }) {
     title: d.title,
     live: true,
     html: html`<p class="back"><a href="${back[0]}">← ${back[1]}</a></p>
-      <div class="split"><article>
+      <div class="split"><article><div class="food-hero art-${d.foodType}">${FOOD_ART[d.foodType]}</div>
         <p class="listing-top">${dietMark(d.diet)}<span>${FOOD[d.foodType]}</span>${badge(LISTING_STATUS[d.status])}</p>
         <h1 tabindex="-1">${d.title}</h1>
         <div class="meter">${tiffin(d.availableServings, d.totalServings)}<p><strong>${num(d.availableServings)}</strong> of ${servings(d.totalServings)} left${closed ? '' : html`<br>${countdown(d)}`}</p></div>
