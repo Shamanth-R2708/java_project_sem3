@@ -54,7 +54,7 @@ const TYPES = {
   INDIVIDUAL_RECIPIENT: ['receive', 'Individual or family', 'Food for your household'],
 };
 
-export function register({ query, signIn }) {
+export function register({ demo, query, signIn }) {
   const first = query.get('as') === 'receive' ? 'NGO' : 'RESTAURANT';
   const group = (side, legend) => html`<fieldset class="types"><legend>${legend}</legend>${Object.entries(TYPES).filter(([, t]) => t[0] === side)
     .map(([value, [, name, text]]) => html`<label class="type"><input type="radio" name="accountType" value="${value}" ${value === first ? html`checked` : ''}><span>${ROLE_ART[value]}<span><strong>${name}</strong>${text}</span></span></label>`)}</fieldset>`;
@@ -63,6 +63,7 @@ export function register({ query, signIn }) {
     html: html`<div class="medium">
       <h1 tabindex="-1">Create an account</h1>
       <form class="card form" id="register">
+        ${demo && html`<p class="wide muted">This is a demonstration. Use made-up details, because other visitors can sign in as the sample admin and see them.</p>`}
         ${group('give', 'I want to give food as a')}
         ${group('receive', 'I want to receive food as a')}
         ${field('name', 'Name', { wide: true, attrs: html`required maxlength="100"` })}

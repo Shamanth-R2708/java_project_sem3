@@ -468,6 +468,12 @@ body:has(.sim) :is(#footer, #header) { display: none; }
   .login { grid-template-columns: minmax(0, 1fr); }
   .topbar { gap: .5rem; }
 }
+@media (min-width: 701px) and (max-width: 860px) {
+  /* Tablets: the links stay on one line and drop their icons. */
+  nav { gap: 0; }
+  nav a { padding-inline: .6rem; white-space: nowrap; }
+  nav .icon { display: none; }
+}
 @media (max-width: 700px) {
   .banner { padding: 1.2rem 1.25rem; }
   .banner-art { width: 5.4rem; padding: .55rem; }

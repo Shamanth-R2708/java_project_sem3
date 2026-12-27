@@ -69,6 +69,17 @@ Use **Switch account** in the header to move between sample accounts in one wind
 6. As the NGO, rate the food.
 7. Switch to **Admin** and verify a waiting organisation.
 
+## Put it online
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Shamanth-R2708/java_project_sem3)
+
+Choose the button, sign in to Render with GitHub and approve the free plan. Render builds the `Dockerfile` and gives
+you a public link.
+
+- After 15 minutes without visitors, a free server sleeps. The next visitor waits while it starts.
+- The online copy keeps data in memory. It returns to the sample accounts whenever the server restarts.
+- All visitors share the same data, and anyone can use **Reset app**. Use made-up details when you create accounts.
+
 ## How it supports SDG 2
 
 SDG 2 aims to end hunger and give everyone access to safe, nutritious and sufficient food all year round (target 2.1).

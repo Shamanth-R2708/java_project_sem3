@@ -1,0 +1,43 @@
+name: Check
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - name: Run the tests
+        run: ./mvnw -q -B test
+      - name: Build the container
+        run: docker build -t oota .
+      - name: Start it with the limits of a free server
+        run: |
+          docker run -d --name oota --memory=512m --memory-swap=512m --cpus=0.1 -e PORT=10000 -p 10000:10000 oota
+          start=$(date +%s)
+          until curl -sf -m 10 -o /dev/null http://localhost:10000/; do
+            [ $(( $(date +%s) - start )) -gt 600 ] && { docker logs oota; exit 1; }
+            sleep 2
+          done
+          echo "::notice::Ready after $(( $(date +%s) - start )) seconds"
+      - name: Sign in through it
+        run: |
+          base=http://localhost:10000/api
+          curl -sf -m 60 -c jar -H 'X-Forwarded-Proto: https' $base/auth/session -o /dev/null -D head
+          grep -i 'set-cookie: XSRF-TOKEN' head | grep -qi secure
+          token=$(awk '$6=="XSRF-TOKEN"{print $7}' jar)
+          curl -sf -m 60 -D head -H "Cookie: XSRF-TOKEN=$token" -H "X-XSRF-TOKEN: $token" -H 'X-Forwarded-Proto: https' \
+            -H 'Content-Type: application/json' -d '{"email":"ngo@oota.demo","password":"oota1234"}' $base/auth/login | grep -q 'Akshara'
+          grep -i 'set-cookie: JSESSIONID' head | grep -qi secure
+          used=$(docker stats --no-stream --format '{{.MemUsage}}' oota)
+          test "$(docker inspect -f '{{.State.OOMKilled}}' oota)" = false
+          echo "::notice::Memory in use: $used"
+      - if: failure()
+        run: docker logs oota

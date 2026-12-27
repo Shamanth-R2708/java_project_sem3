@@ -1,0 +1,9 @@
+# Free hosting on Render. See "Put it online" in README.md.
+services:
+  - type: web
+    name: oota-food-donation
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
