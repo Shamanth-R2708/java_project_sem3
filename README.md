@@ -42,17 +42,30 @@ The sign-in page has a button for the main ones. The password for all of them is
 All people, organisations and registration numbers in the sample data are fictional. Cooked-food samples expire within
 hours, as real ones would. To get a fresh set, stop the app, delete the `data` folder and start again.
 
-### A five-minute demonstration
+### The simulation
 
-Use two browser windows, one of them private, so that two people can be signed in at once.
+On the sign-in page, choose **Start the simulation**. It plays one afternoon in 17 steps, with the hotel, NGO, family
+and admin on one screen. It shows alerts travelling between accounts, servings being reserved and collected, unsafe
+food and a wrong code being refused, and the Java call and OOP concept behind each step.
+
+![Simulation](docs/screenshots/simulation.png)
+
+- **Play** runs it by itself in about three minutes. **Next** and **Back**, the arrow keys or a presentation clicker
+  move one step at a time. Space plays and pauses.
+- It runs the real domain classes (`service/SimulationStory.java`) in memory, so the limits, counts and refusals are
+  the app's own. The names and times are scripted, and nothing is saved to the database.
+
+### A five-minute live demonstration
+
+Use **Switch account** in the header to move between sample accounts in one window.
 
 1. Sign in as **Restaurant**. Choose *List food* and post a cooked meal.
-2. In the other window, sign in as **NGO**. Open the new listing and request some servings.
-3. As the restaurant, accept the request. The servings are now reserved.
+2. Switch to **NGO**. Open the new listing and request some servings.
+3. Switch back to the restaurant and accept the request. The servings are now reserved.
 4. As the NGO, open *Requests*. It shows the address and a 6-digit pickup code.
 5. As the restaurant, enter a wrong code (it is refused), then the right one. The impact chart updates.
 6. As the NGO, rate the food.
-7. Sign in as **Admin** and verify a waiting organisation.
+7. Switch to **Admin** and verify a waiting organisation.
 
 ## How it supports SDG 2
 
